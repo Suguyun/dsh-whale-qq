@@ -1311,6 +1311,19 @@ export class QqBridge {
     };
 
     const now = Date.now();
+    // 私聊也按同一套开关自动收图/表情包；来源记为 p:<QQ号>，与群聊记录分开。
+    if (this.deps.stickers !== undefined && this.deps.stickerSaveEnabled?.() === true && parsed.images.length > 0) {
+      const stickerContext = {
+        groupId: sessionKey,
+        sender: name,
+        recent: [...transcript(recentTurns(groupMemory(this.memory, sessionKey), 4), this.config.selfName, now).split('\n'), `${name}：${parsed.text}`].filter((line) => line.trim() !== ''),
+      };
+      for (const seg of parsed.images) {
+        void this.deps.stickers.save(seg, stickerContext).catch((e) => {
+          this.log('debug', `收藏表情包失败：${e instanceof Error ? e.message : String(e)}`);
+        });
+      }
+    }
     if (
       isOwner &&
       (message.text.trim() !== '' || message.hasImage || message.replyToId !== undefined) &&
