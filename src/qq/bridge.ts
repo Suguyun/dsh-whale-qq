@@ -1697,6 +1697,7 @@ export class QqBridge {
 
     const parsed = parseMessage(event.message, selfId);
     const sender = event.sender ?? {};
+    const senderRole = String(sender.role ?? 'member');
     const name = String(sender.card !== undefined && sender.card !== '' ? sender.card : (sender.nickname ?? userId));
     const message: GroupMessage = {
       groupId,
