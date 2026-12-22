@@ -165,12 +165,16 @@ export function groupSystemPrompt(input: PromptInput): string {
       ? `你的名字是「${input.selfName}」，现在在 QQ 上跟人一对一私聊。`
       : `你的名字是「${input.selfName}」，在 QQ 群里以这个身份说话。`,
   );
-  if (input.ownerQq !== undefined && input.ownerQq !== '') {
+  const ownerQq = (input.ownerQq ?? '').trim();
+  if (ownerQq !== '') {
+    const ownerName = (input.ownerName ?? '').trim() || '主人';
+    const fillOwner = (template: string): string =>
+      template.replaceAll('{{ownerName}}', ownerName).replaceAll('{{ownerQq}}', ownerQq);
     const custom = input.ownerPriorityPrompt?.trim() ?? '';
     parts.push(
       custom !== ''
-        ? ['', '【主人优先级（自定义）】', custom.replaceAll('{{ownerQq}}', input.ownerQq)].join('\n')
-        : ['', '【主人优先级】', DEFAULT_OWNER_PRIORITY.replaceAll('{{ownerQq}}', input.ownerQq)].join('\n'),
+        ? ['', '【主人优先级（自定义）】', fillOwner(custom)].join('\n')
+        : ['', '【主人优先级】', fillOwner(DEFAULT_OWNER_PRIORITY)].join('\n'),
     );
   }
   if (input.sharedTranscript !== undefined && input.sharedTranscript !== '') {

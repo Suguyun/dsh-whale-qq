@@ -352,8 +352,10 @@ export interface QqConfig {
   token: string;
   /** 机器人自称（群里叫这个名字也算找她） */
   selfName: string;
-  /** 主人的 QQ 号（私聊指令、权限判断） */
+  /** 主人的 QQ 号（私聊指令、权限判断）；留空表示不设主人 */
   ownerQq: string;
+  /** 主人显示名（提示词、主人画像等使用） */
+  ownerName: string;
   /** 群策略表（key = 群号） */
   groups: Record<string, GroupPolicy>;
   /** 没列出的群怎么处理 */
@@ -567,6 +569,7 @@ export function defaultConfig(): QqConfig {
     token: '',
     selfName: '助手',
     ownerQq: '',
+    ownerName: '主人',
     groups: {},
     defaultGroup: defaultGroupPolicy(),
     privates: {},
@@ -1000,6 +1003,12 @@ export function normalizeConfig(raw: unknown): QqConfig {
   const ttsSrc = (src.tts ?? {}) as Record<string, unknown>;
   const singSrc = (src.sing ?? {}) as Record<string, unknown>;
   const rvcSrc = (src.rvc ?? {}) as Record<string, unknown>;
+  const ownerQq = str(src.ownerQq, 'ownerQq', base.ownerQq).trim();
+  if (ownerQq !== '' && !/^\d{5,12}$/.test(ownerQq)) {
+    throw new ConfigError('ownerQq', '留空或单个 5~12 位数字 QQ 号', src.ownerQq);
+  }
+  const ownerNameInput = str(src.ownerName, 'ownerName', base.ownerName).trim();
+  const ownerName = ownerNameInput === '' ? '主人' : ownerNameInput;
 
   return {
     enabled: bool(src.enabled, 'enabled', base.enabled),
@@ -1008,7 +1017,8 @@ export function normalizeConfig(raw: unknown): QqConfig {
     httpUrl: str(src.httpUrl, 'httpUrl', base.httpUrl),
     token: str(src.token, 'token', base.token),
     selfName: str(src.selfName, 'selfName', base.selfName),
-    ownerQq: str(src.ownerQq, 'ownerQq', base.ownerQq),
+    ownerQq,
+    ownerName,
     groups,
     defaultGroup: normalizeGroupPolicy(src.defaultGroup, 'defaultGroup', base.defaultGroup),
     privates,
@@ -1066,6 +1076,17 @@ export function normalizeConfig(raw: unknown): QqConfig {
     adminToken: str(src.adminToken, 'adminToken', base.adminToken),
     logLevel: enumOf(src.logLevel, 'logLevel', base.logLevel, ['debug', 'info', 'warn', 'error'] as const),
   };
+}
+
+/**
+ * 判断某个 QQ 是不是配置里唯一的主人。
+ *
+ * 主人身份只由 `ownerQq` 决定：留空就是没有主人，不会把群主/管理员自动当成主人。
+ */
+export function isConfiguredOwner(ownerQq: string, userId: string): boolean {
+  const owner = ownerQq.trim();
+  const user = userId.trim();
+  return owner !== '' && user !== '' && owner === user;
 }
 
 /** 深拷贝一份策略（默认值被共享时，改一个群会牵连别的群——这是必须防的） */

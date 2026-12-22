@@ -21,6 +21,7 @@ import { basename, dirname, extname, isAbsolute, join } from 'node:path';
 import { DEFAULT_SAFETY, SAFETY_PRESETS, type SafetyProfile, type SafetySettings } from './qq/safety';
 
 import { BlockAssembler, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm';
+import { isConfiguredOwner } from './qq/config';
 import type { GroupPolicy, QqConfig, QqRvcConfig } from './qq/config';
 import type { DiaryEntry, ProfileStore } from './qq/bridge';
 import type { ObSegment } from './qq/types';
@@ -1125,21 +1126,27 @@ export function apply(ctx: any): void {
   const profileStore: ProfileStore = {
     touch: (groupId, qq, name, options) => {
       if (qq === '') return;
-      if (qq === readQqConfig(qqConfigPath(root)).config.ownerQq) return;
+      if (isConfiguredOwner(readQqConfig(qqConfigPath(root)).config.ownerQq, qq)) return;
       touchUser(profiles, groupId, qq, name, { ...(options ?? {}), rules: profileRulesNow() });
       saveProfilesSoon();
     },
     get: (groupId, qq) => {
       if (qq === '') return undefined;
       const base = getProfile(profiles, groupId, qq, profileRulesNow());
-      if (qq !== readQqConfig(qqConfigPath(root)).config.ownerQq) return base;
+      const ownerCfg = readQqConfig(qqConfigPath(root)).config;
+      if (!isConfiguredOwner(ownerCfg.ownerQq, qq)) return base;
       const settings = readSettings(root);
       if (base !== undefined) {
-        return { ...base, familiarity: settings.ownerFamiliarity, affinity: settings.ownerAffinity };
+        return {
+          ...base,
+          name: ownerCfg.ownerName.trim() || '主人',
+          familiarity: settings.ownerFamiliarity,
+          affinity: settings.ownerAffinity,
+        };
       }
       return {
         qq,
-        name: "主人",
+        name: ownerCfg.ownerName.trim() || '主人',
         familiarity: settings.ownerFamiliarity,
         affinity: settings.ownerAffinity,
         messages: 0,
@@ -1151,22 +1158,22 @@ export function apply(ctx: any): void {
       };
     },
     noteReply: (groupId, qq) => {
-      if (qq === '' || qq === readQqConfig(qqConfigPath(root)).config.ownerQq) return;
+      if (qq === '' || isConfiguredOwner(readQqConfig(qqConfigPath(root)).config.ownerQq, qq)) return;
       noteProfileReply(profiles, groupId, qq, profileRulesNow());
       saveProfilesSoon();
     },
     noteContinuation: (groupId, qq) => {
-      if (qq === '' || qq === readQqConfig(qqConfigPath(root)).config.ownerQq) return;
+      if (qq === '' || isConfiguredOwner(readQqConfig(qqConfigPath(root)).config.ownerQq, qq)) return;
       noteContinuation(profiles, groupId, qq, profileRulesNow());
       saveProfilesSoon();
     },
     noteQuote: (groupId, qq) => {
-      if (qq === '' || qq === readQqConfig(qqConfigPath(root)).config.ownerQq) return;
+      if (qq === '' || isConfiguredOwner(readQqConfig(qqConfigPath(root)).config.ownerQq, qq)) return;
       noteQuote(profiles, groupId, qq, profileRulesNow());
       saveProfilesSoon();
     },
     noteHostility: (groupId, qq, severity) => {
-      if (qq === '' || qq === readQqConfig(qqConfigPath(root)).config.ownerQq) return;
+      if (qq === '' || isConfiguredOwner(readQqConfig(qqConfigPath(root)).config.ownerQq, qq)) return;
       noteHostility(profiles, groupId, qq, severity, profileRulesNow());
       saveProfilesSoon();
     },
@@ -1181,7 +1188,7 @@ export function apply(ctx: any): void {
       for (const profile of Object.values(group.users)) {
         if (profile.seeded === true) continue;
         const initial =
-          profile.qq === cfg.ownerQq
+          isConfiguredOwner(cfg.ownerQq, profile.qq)
             ? settings.profileRules.initialOwnerAffinity
             : settings.whitelist.includes(profile.qq)
               ? settings.profileRules.initialWhitelistAffinity
@@ -1208,7 +1215,7 @@ export function apply(ctx: any): void {
     const settings = readSettings(root);
     const ownerQq = readQqConfig(qqConfigPath(root)).config.ownerQq;
     return {
-      owner: qq !== '' && qq === ownerQq,
+      owner: isConfiguredOwner(ownerQq, qq),
       whitelist: qq !== '' && settings.whitelist.includes(qq),
       blacklist: qq !== '' && settings.blacklist.includes(qq),
       whitelistFloor: settings.whitelistFloor,

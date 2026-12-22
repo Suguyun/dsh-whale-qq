@@ -28,7 +28,8 @@
   "files": [
     "lib",
     "resources",
-    "cordis.patch.yml"
+    "cordis.patch.yml",
+    "LICENSE-MIT"
   ],
   "dsh": {
     "bundle": {
@@ -50,7 +51,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "fflate": "^0.8.2",
     "pdfjs-dist": "^4.10.38",
@@ -70,7 +71,8 @@
     "test:voice": "node tests/voice-trigger.test.mjs",
     "test:reply": "node tests/reply-plan.test.mjs",
     "test:private": "node tests/private.test.mjs",
-    "test": "npm run test:memory && npm run test:memory-center && npm run test:decision && npm run test:dedupe && npm run test:safety && npm run test:persona && npm run test:speech && npm run test:safetydoc && npm run test:tracepeople && npm run test:proactive && npm run test:mood && npm run test:voice && npm run test:reply && npm run test:private",
+    "test:owner": "node tests/owner.test.mjs",
+    "test": "npm run test:memory && npm run test:memory-center && npm run test:decision && npm run test:dedupe && npm run test:safety && npm run test:persona && npm run test:speech && npm run test:safetydoc && npm run test:tracepeople && npm run test:proactive && npm run test:mood && npm run test:voice && npm run test:reply && npm run test:private && npm run test:owner",
     "patches:verify": "node patches/verify.mjs",
     "patches:apply": "node patches/apply.mjs",
     "patches:check": "node patches/apply.mjs --check",

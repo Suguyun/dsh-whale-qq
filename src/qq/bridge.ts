@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { basename, dirname, join } from 'node:path';
 
-import { PRIVATE_KEY_PREFIX, policyFor, privateKey, privatePolicyFor, type GroupPolicy, type QqConfig } from './config';
+import { PRIVATE_KEY_PREFIX, isConfiguredOwner, policyFor, privateKey, privatePolicyFor, type GroupPolicy, type QqConfig } from './config';
 import { selectPermanent, type PermanentAddInput, type PermanentAddResult, type PermanentEntry } from './permanent';
 
 /** 会话 key 是不是私聊（用于在少数必须区分的地方做分派） */
@@ -513,13 +513,6 @@ export class QqBridge {
   private readonly hostilityChecked = new Set<string>();
   /** 全局静音（主人私聊控制） */
   private muted = false;
-  /**
-   * 「群主/管理员」的 QQ 号集合（没配 ownerQq 时用来认主人）。
-   *
-   * 为什么存起来而不是每次现查：群成员列表要额外调接口（`get_group_member_list`），
-   * 而消息事件里**本来就带 `sender.role`**——顺手记下就行，零额外请求。
-   */
-  private readonly ownerCandidates = new Set<string>();
   private singsInFlight = 0;
   private rvcConverter: RvcConverter | undefined;
   private lastError: string | undefined;
@@ -1683,22 +1676,10 @@ export class QqBridge {
   /**
    * 这个人算不算「主人」。
    *
-   * 两条路，任一条成立就是：
-   *   1. 配置里写了 `ownerQq` 且对得上（最明确）；
-   *   2. **在群里当过群主或管理员**——这条是为了省掉「主人得先去查自己 QQ 号」这一步。
-   *      毕竟群主就主人一个，机器人被拉进哪个群，那个群的群主就是他。
-   *
-   * 第 2 条会带来一个必须接受的后果：**别人自己拉一个群、自己当群主、把机器人拉进去**，
-   * 那个人就拿到了管理权限（能私聊 `暂停`/`静音`/`说`）。
-   * 但注意：这些指令的杀伤范围只有「那个群」和「全局静音」——没有删除数据、没有改配置、
-   * 没有对外发言（`说` 只能发到他自己管的那个群）。
-   * 如果哪天觉得这条太宽，填上 `ownerQq` 就把路 2 关掉了（见下）。
+   * 只认配置里的 `ownerQq`：留空即无主人，不会再根据群主/管理员身份自动认定。
    */
   private isOwner(userId: string): boolean {
-    const configured = this.config.ownerQq.trim();
-    if (configured !== '') return userId === configured;
-    // 没配 ownerQq 时才放开「见过的群主/管理员」
-    return this.ownerCandidates.has(userId);
+    return isConfiguredOwner(this.config.ownerQq, userId);
   }
 
   /** 群消息：解析 → 记账 → 判定 → 行动 */
@@ -1707,14 +1688,6 @@ export class QqBridge {
     const groupId = asId(event.group_id);
     const userId = asId(event.user_id);
     if (groupId === '' || userId === '' || userId === selfId) return;
-
-    // 顺手记住群主/管理员：没配 ownerQq 时靠这个认出「主人」。
-    // 放在 enabled 判断**之前**：即使这个群暂时关着也能学到谁是管理员，
-    // 否则「先关着观察两天再开」的用法里，主人始终发不了指令。
-    const senderRole = String(event.sender?.role ?? 'member');
-    if (senderRole === 'owner' || senderRole === 'admin') {
-      this.ownerCandidates.add(userId);
-    }
 
     const policy = this.policyOf(groupId);
     if (!policy.enabled) {
@@ -2698,7 +2671,7 @@ export class QqBridge {
       !mentionOwner &&
       (mode === 'chat' || mode === 'proactive') &&
       !isPrivateKey(groupId) &&
-      (message === undefined || message.userId !== this.config.ownerQq)
+      (message === undefined || !isConfiguredOwner(this.config.ownerQq, message.userId))
     ) {
       mentionOwner = this.shouldMentionOwner(policy, state, now);
     }
@@ -2725,7 +2698,7 @@ export class QqBridge {
         .slice(-6);
       const turns = [...olderImportant, ...selectedTurns].sort((a, b) => a.ts - b.ts);
       const speakerId = message?.userId ?? this.lastSpeaker.get(groupId) ?? '';
-      const speakerIsOwner = speakerId !== '' && this.config.ownerQq.includes(speakerId);
+      const speakerIsOwner = isConfiguredOwner(this.config.ownerQq, speakerId);
       const speakerProfile = speakerId === '' ? undefined : this.deps.profiles?.get(groupId, speakerId);
       // 主人永远是满的：群友的行为、群里的气氛都不改她对主人的熟识度和好感度。
       const familiarity = speakerIsOwner ? 100 : speakerProfile === undefined ? 0 : Math.round(speakerProfile.familiarity);
@@ -2904,7 +2877,8 @@ export class QqBridge {
       const permanentMemories = (() => {
         if (this.deps.permanent === undefined || !this.deps.permanent.enabled()) return [];
         const ownerPrivate = isPrivateKey(groupId) && this.isPrivateOwnerSession(groupId);
-        const ownerSpeaking = !isPrivateKey(groupId) && message?.userId === this.config.ownerQq;
+        const ownerSpeaking =
+          !isPrivateKey(groupId) && message !== undefined && isConfiguredOwner(this.config.ownerQq, message.userId);
         const global =
           ownerPrivate || ownerSpeaking
             ? this.deps.permanent.list(groupId, 'global').filter(
@@ -2979,6 +2953,7 @@ export class QqBridge {
         selfieRequested: selfieRequest,
         selfieAvailable,
         ownerQq: this.config.ownerQq,
+        ownerName: this.config.ownerName,
         ownerMention: mentionOwner,
         ownerPriorityPrompt: this.deps.ownerPriority?.(),
         ...(permanentMemories.length > 0 ? { permanentMemories } : {}),
@@ -3248,9 +3223,10 @@ export class QqBridge {
       this.lastChatImages.delete(groupId);
     }
     const quoteSegment = quoteTo === undefined ? [] : [{ type: 'reply', data: { id: quoteTo } }];
+    const ownerQq = this.config.ownerQq.trim();
     const ownerAt =
-      ownerMention && !isPrivateKey(groupId) && /^\d{5,12}$/.test(this.config.ownerQq.trim())
-        ? [{ type: 'at' as const, data: { qq: this.config.ownerQq.trim() } }]
+      ownerMention && !isPrivateKey(groupId) && /^\d{5,12}$/.test(ownerQq)
+        ? [{ type: 'at' as const, data: { qq: ownerQq } }]
         : [];
     // 唱歌优先级最高：整段是一条语音，不用连发
     if (plan.action === 'sing' && policy.singOnRequest) {

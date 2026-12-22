@@ -39,7 +39,9 @@ A standalone QQ group-chat plugin for [DeepSeek Harness](https://github.com/deep
 > 本项目从 [dsh-whale-girl](https://github.com/SenuMirai/dsh-whale-girl) 的 QQ 模块拆分而来，数据、模型、人设与桌宠完全独立。
 > This project was split out of the QQ module in [dsh-whale-girl](https://github.com/SenuMirai/dsh-whale-girl); its data, model, persona and lifecycle are fully independent from the desktop pet.
 >
-> English below. 本仓库是 [SenuMirai/dsh-whale-qq](https://github.com/SenuMirai/dsh-whale-qq)（MIT）的 fork，在上游基础上增加了设置页体验优化与会话级配置保存提示修复。插件标识沿用上游 `dsh-qq-group`，不能与上游同时启用。
+> English below. 本仓库是 [SenuMirai/dsh-whale-qq](https://github.com/SenuMirai/dsh-whale-qq)（MIT）的 fork，在上游基础上增加了设置页体验优化、会话级配置保存提示修复与可配置的唯一主人。插件标识沿用上游 `dsh-qq-group`，不能与上游同时启用。
+>
+> 许可：自本 fork 起的版本采用 **MITNC-1.0（MIT + NO CLAUDE License）**，见 [LICENSE](./LICENSE)；上游原始代码的 MIT 版权与许可声明保留在 [LICENSE-MIT](./LICENSE-MIT)。
 
 ---
 
@@ -127,7 +129,8 @@ DSH 设置 →「QQ 群聊」→「连接」：
 | WebSocket 地址 | `ws://127.0.0.1:3001` | NapCat 的 OneBot WS |
 | Access Token | `<YOUR_TOKEN>` | 与 NapCat 一致，不要提交到仓库 |
 | 机器人自称 | `助手` | 群里被叫到的名字，可逗号分隔多个 |
-| 主人 QQ | `<YOUR_QQ>` | 用于好感初始值与主人识别，可留空 |
+| 主人 QQ | `<YOUR_QQ>` | 唯一主人，填单个 QQ；留空表示不设主人 |
+| 主人显示名 | `主人` | 主人画像与主人优先级提示里的称呼，可自定义 |
 | 自动连接 | 开 | DSH 启动后自动连 |
 | 自动拉起 NapCat | 按需 | 需要填写启动脚本绝对路径 |
 
@@ -441,7 +444,7 @@ DSH 设置 →「QQ 群聊」→「连接」：
 
 ### 许可
 
-MIT，© 2026 SenuMirai。见 [LICENSE](./LICENSE)。
+本 fork 采用 [MITNC-1.0（MIT + NO CLAUDE License）](./LICENSE)；上游原始代码保留 MIT 许可与版权声明，见 [LICENSE-MIT](./LICENSE-MIT)。
 
 ---
 
@@ -826,4 +829,4 @@ Each project keeps its own license; this project borrows design ideas only and d
 
 ### License
 
-MIT, © 2026 SenuMirai. See [LICENSE](./LICENSE).
+This fork is licensed under [MITNC-1.0 (MIT + NO CLAUDE License)](./LICENSE). The original upstream code remains under the MIT license; see [LICENSE-MIT](./LICENSE-MIT).
