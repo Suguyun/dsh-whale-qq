@@ -73,7 +73,7 @@
     "test:private": "node tests/private.test.mjs",
     "test:owner": "node tests/owner.test.mjs",
     "test:stickers": "node tests/stickers.test.mjs",
-    "test": "npm run test:memory && npm run test:memory-center && npm run test:decision && npm run test:dedupe && npm run test:safety && npm run test:persona && npm run test:speech && npm run test:safetydoc && npm run test:tracepeople && npm run test:proactive && npm run test:mood && npm run test:voice && npm run test:reply && npm run test:private && npm run test:owner && npm run test:stickers",
+    "test": "npm run test:memory && npm run test:memory-center && npm run test:decision && npm run test:dedupe && npm run test:safety && npm run test:persona && npm run test:speech && npm run test:safetydoc && npm run test:tracepeople && npm run test:proactive && npm run test:mood && npm run test:voice && npm run test:reply && npm run test:private && npm run test:owner && npm run test:stickers && npm run test:prompt-sticker",
     "patches:verify": "node patches/verify.mjs",
     "patches:apply": "node patches/apply.mjs",
     "patches:check": "node patches/apply.mjs --check",
@@ -84,7 +84,8 @@
     "test:persona": "node tests/persona-raw.test.mjs && node tests/persona-route.test.mjs",
     "test:speech": "node tests/speech-join.test.mjs",
     "test:safetydoc": "node tests/safety-doc.test.mjs",
-    "test:tracepeople": "node tests/trace-people-time.test.mjs"
+    "test:tracepeople": "node tests/trace-people-time.test.mjs",
+    "test:prompt-sticker": "node tests/prompt-sticker.test.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

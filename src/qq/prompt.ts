@@ -330,8 +330,9 @@ export function groupSystemPrompt(input: PromptInput): string {
     }
     parts.push('想发的时候，在 sticker 里写一两个词说清你想要什么感觉（「无语」「得意」「要饭」），系统会按含义去库里找最贴的一张——不用记文件名。');
     parts.push('只有气氛**明显对上**才发；不确定、或没有合适的，就留空，宁可不发。');
+    parts.push('**不要在文字里描述表情包的具体画面**（颜色、动作、图上文字等）：最终发哪一张由系统从库里挑，不由你决定。只写配合气氛的话，不要凭聊天记忆说“我发过某张图”或把历史图片内容当成这次要发的表情包。');
     if (input.imageRequested === true) {
-      parts.push('对方这次**明确要求你发图/表情包**：必须填一个最符合当前语境的词进 sticker；action 用 text。');
+      parts.push('对方这次**明确要求你发图/表情包**：必须填一个最符合当前语境的词进 sticker；action 用 text。文字只写语气，不要描述表情包画面，也不要提到具体颜色/图上文字（那会和实际发出的图对不上）。');
     }
   }
   if (input.selfieRequested === true) {
