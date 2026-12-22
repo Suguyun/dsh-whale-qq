@@ -36,8 +36,10 @@
 
 A standalone QQ group-chat plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): persona, memory, value-based reply decisions, proactive/passive chat, voice, singing, stickers, diary and optional vision.
 
-> 本项目从 [dsh-whale-girl](https://github.com/example-user/dsh-whale-girl) 的 QQ 模块拆分而来，数据、模型、人设与桌宠完全独立。
-> This project was split out of the QQ module in [dsh-whale-girl](https://github.com/example-user/dsh-whale-girl); its data, model, persona and lifecycle are fully independent from the desktop pet.
+> 本项目从 [dsh-whale-girl](https://github.com/SenuMirai/dsh-whale-girl) 的 QQ 模块拆分而来，数据、模型、人设与桌宠完全独立。
+> This project was split out of the QQ module in [dsh-whale-girl](https://github.com/SenuMirai/dsh-whale-girl); its data, model, persona and lifecycle are fully independent from the desktop pet.
+>
+> English below. 本仓库是 [SenuMirai/dsh-whale-qq](https://github.com/SenuMirai/dsh-whale-qq)（MIT）的 fork，在上游基础上增加了设置页体验优化与会话级配置保存提示修复。插件标识沿用上游 `dsh-qq-group`，不能与上游同时启用。
 
 ---
 
@@ -89,8 +91,8 @@ A standalone QQ group-chat plugin for [DeepSeek Harness](https://github.com/deep
 #### 2. 安装本插件
 
 ```bash
-git clone https://github.com/example-user/dsh-qq-group.git
-cd dsh-qq-group
+git clone https://github.com/Suguyun/dsh-whale-qq.git
+cd dsh-whale-qq
 pnpm install
 pnpm run build
 ```
@@ -439,7 +441,7 @@ DSH 设置 →「QQ 群聊」→「连接」：
 
 ### 许可
 
-MIT，© 2026 example-user。见 [LICENSE](./LICENSE)。
+MIT，© 2026 SenuMirai。见 [LICENSE](./LICENSE)。
 
 ---
 
@@ -499,8 +501,8 @@ MIT，© 2026 example-user。见 [LICENSE](./LICENSE)。
 #### 2. Install this plugin
 
 ```bash
-git clone https://github.com/example-user/dsh-qq-group.git
-cd dsh-qq-group
+git clone https://github.com/Suguyun/dsh-whale-qq.git
+cd dsh-whale-qq
 pnpm install
 pnpm run build
 ```
@@ -824,4 +826,4 @@ Each project keeps its own license; this project borrows design ideas only and d
 
 ### License
 
-MIT, © 2026 example-user. See [LICENSE](./LICENSE).
+MIT, © 2026 SenuMirai. See [LICENSE](./LICENSE).

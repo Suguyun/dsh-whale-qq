@@ -4,6 +4,22 @@
   "description": "独立的 DSH QQ 群聊插件：人设、主动/被动搭话、DSH 模型选择；与桌宠数据/记忆完全分开",
   "type": "module",
   "main": "lib/index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Suguyun/dsh-whale-qq.git"
+  },
+  "homepage": "https://github.com/Suguyun/dsh-whale-qq#readme",
+  "bugs": {
+    "url": "https://github.com/Suguyun/dsh-whale-qq/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "qq",
+    "onebot",
+    "napcat",
+    "chatbot"
+  ],
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
