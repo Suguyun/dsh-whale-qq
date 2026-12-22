@@ -434,7 +434,7 @@ DSH 设置 →「QQ 群聊」→「连接」：
 ### v0.2 新增
 
 - **表情包多仓库**：inbox / common / 自建仓库；每个仓库有发送权重（0 = 只手动用）、启用状态、默认入库设置；旧素材自动迁移到 common。
-- **新图暂存与整理**：新图默认进 inbox（权重 0），不会自动发出；可在 UI 里移动、删除、编辑含义，再放入常用仓库。
+- **新图暂存与整理**：新图默认进 inbox（权重 0），不会自动发出；可在 UI 里移动、删除、编辑含义。移入权重 >0 的仓库后即可自动发送，尚未写含义的图会按「未分类」兜底。
 - **入库过滤**：smart 模式跳过截图/大照片；支持全部保存；全局 SHA1 去重。
 - **语音概率修复**：回复语音概率改为独立掷骰，不再依赖模型主动选 voice；支持语音字数上限，TTS 失败自动回退文字。
 - **上下文长度**：在模型选择处按 provider/model 覆盖上下文窗口；按预算自动裁剪最近消息。
@@ -819,7 +819,7 @@ Each project keeps its own license; this project borrows design ideas only and d
 ### v0.2 additions
 
 - **Multiple sticker repositories**: inbox / common / custom repos, each with a send weight (0 = manual only), enabled flag and default-save setting; legacy assets migrate to common.
-- **Inbox workflow**: newly saved images go to inbox (weight 0) and are never auto-sent; move/delete/edit descriptions in the UI, then move approved ones to a common repo.
+- **Inbox workflow**: newly saved images go to inbox (weight 0) and are never auto-sent; move/delete/edit descriptions in the UI. Once moved to a repo with weight > 0 they can be auto-sent, even if their description is still 未分类.
 - **Save filtering**: smart mode skips screenshots/large photos; keep-all mode available; global SHA1 dedupe.
 - **Voice probability fix**: reply voice is now an independent roll, no longer dependent on the model choosing voice; max character limit and text fallback on TTS failure.
 - **Context length**: per provider/model override; recent messages are trimmed to the budget.

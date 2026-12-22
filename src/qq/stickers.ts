@@ -632,7 +632,7 @@ export function deleteStickers(root: string, files: string[]): number {
   return deleted;
 }
 
-/** 手动整理：改含义/标签，含义不再是未分类就视为可用 */
+/** 手动整理：改含义/标签；含义为空会记作未分类（是否发送由所在仓库权重决定） */
 export function updateStickerMeta(
   root: string,
   file: string,
@@ -667,7 +667,7 @@ export interface StickerHubOptions {
 
 export function createStickerHub(root: string, options: StickerHubOptions): StickerHub {
   let lastSelected: string | undefined;
-  const selectSticker = (preferred?: string): string | undefined => {
+  const selectSticker = (preferred?: string, strict = false): string | undefined => {
       const state = loadStickerState(root);
       const candidates = Object.values(state.items)
         .map((item) => ({ item, repo: state.repos.find((repo) => repo.id === item.repoId) }))
@@ -677,7 +677,6 @@ export function createStickerHub(root: string, options: StickerHubOptions): Stic
             entry.repo.enabled &&
             entry.repo.weight > 0 &&
             entry.item.status !== 'hidden' &&
-            entry.item.description !== '未分类' &&
             existingPath(root, entry.item) !== undefined,
         );
       if (candidates.length === 0) return undefined;
@@ -712,6 +711,9 @@ export function createStickerHub(root: string, options: StickerHubOptions): Stic
                 (tag) => tag.length >= 2 && tag !== '未分类' && preferred.includes(tag),
               );
             });
+      if (strict && preferred !== undefined && preferred.trim() !== '' && preferredEntry === undefined && keywordMatched.length === 0) {
+        return undefined;
+      }
       /**
        * 挑哪一张：确定性优先。
        *

@@ -306,7 +306,7 @@ export interface StickerHub {
   save(seg: ObSegment, context?: StickerSaveContext): Promise<void>;
   resolve(name: string): string | undefined;
   /** 按仓库权重挑选（preferred 是模型点名的文件，权重不匹配时会换图） */
-  select?(preferred?: string): string | undefined;
+  select?(preferred?: string, strict?: boolean): string | undefined;
   markUsed?(name: string): void;
 }
 
@@ -2827,7 +2827,7 @@ export class QqBridge {
         asksForSelfie(message.text, policy.selfieKeywords);
       // 明确自拍请求：自拍图已并入常用表情包库，按“尾巴/自拍”关键词选图。
       if (selfieRequest && message !== undefined) {
-        const file = this.deps.stickers?.select?.('尾巴 自拍');
+        const file = this.deps.stickers?.select?.('尾巴 自拍', true);
         if (file !== undefined) {
           const imageSent = await this.sendSegments(groupId, [{ type: 'image', data: { file } }]);
           if (imageSent.ok) {
@@ -2848,7 +2848,7 @@ export class QqBridge {
         policy.selfieChance > 0 &&
         Math.random() < policy.selfieChance;
       if (autoSelfie) {
-        const file = this.deps.stickers?.select?.('尾巴 自拍');
+        const file = this.deps.stickers?.select?.('尾巴 自拍', true);
         if (file !== undefined) {
           const imageSent = await this.sendSegments(groupId, [{ type: 'image', data: { file } }]);
           if (imageSent.ok) {
