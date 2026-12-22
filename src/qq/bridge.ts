@@ -471,6 +471,7 @@ export class QqBridge {
   private moods: MoodStore = emptyMoodStore();
   private moodPath = '';
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private timerAt: number | undefined;
   private running = false;
   /** 正在处理中的群（同一个群不并发回复） */
   private readonly busy = new Set<string>();
@@ -1110,6 +1111,7 @@ export class QqBridge {
       clearTimeout(this.timer);
       this.timer = undefined;
     }
+    this.timerAt = undefined;
     const client = this.client;
     this.client = undefined;
     if (client !== undefined) await client.close();
@@ -4039,7 +4041,23 @@ export class QqBridge {
   }
 
   private scheduleTick(): void {
-    if (!this.running || this.timer !== undefined) return;
+    if (!this.running) return;
+    const checkNow = Date.now();
+    if (this.timer !== undefined) {
+      let earliest = Number.POSITIVE_INFINITY;
+      for (const [groupId, state] of this.states) {
+        const policy = this.policyOf(groupId);
+        if (!policy.enabled) continue;
+        const wake = nextWakeup(state, policy, checkNow);
+        if (wake !== undefined) earliest = Math.min(earliest, wake);
+      }
+      const delay = Math.max(250, Math.min(30_000, Number.isFinite(earliest) ? earliest - checkNow : 30_000));
+      const desiredAt = checkNow + delay;
+      if (this.timerAt === undefined || desiredAt >= this.timerAt) return;
+      clearTimeout(this.timer);
+      this.timer = undefined;
+      this.timerAt = undefined;
+    }
     const now = Date.now();
     // 账号健康探针 + 每日汇总（都是低频，不阻塞主流程）
     void this.healthTick(now);
@@ -4161,8 +4179,10 @@ export class QqBridge {
       }
     }
     const delay = Math.max(250, Math.min(30_000, Number.isFinite(next) ? next - now : 30_000));
+    this.timerAt = Date.now() + delay;
     this.timer = setTimeout(() => {
       this.timer = undefined;
+      this.timerAt = undefined;
       try {
         this.scheduleTick();
       } catch (e) {
