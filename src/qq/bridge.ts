@@ -3343,11 +3343,9 @@ export class QqBridge {
       policy.imageChance > 0 &&
       Math.random() < policy.imageChance;
     const wantsSticker = !selfieRequested && (sticker !== undefined || imageRequested || autoSticker);
-    const stickerChance = imageRequested
-      ? policy.requestedImageChance
-      : autoSticker
-        ? 1
-        : policy.imageChance;
+    // imageChance 只在 autoSticker 那里掷一次；模型点名（sticker）和已经命中自动掷骰的请求
+    // 不应再被 imageChance 二次过滤，否则模型明明写了 sticker，也会被静默丢掉（群 20%、私聊 8% 才发得出去）。
+    const stickerChance = imageRequested ? policy.requestedImageChance : 1;
     if (wantsSticker && policy.imageEnabled && stickerChance > 0 && Math.random() < stickerChance) {
       const file = this.deps.stickers?.select?.(sticker) ?? this.deps.stickers?.resolve(sticker ?? '');
       if (file !== undefined) {
